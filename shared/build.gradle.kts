@@ -14,3 +14,18 @@ kotlin {
         }
     }
 }
+
+// Gradle prints no number of tests by itself: say it in the log, so a run with no tests is visible.
+tasks.withType<AbstractTestTask>().configureEach {
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) {}
+        override fun beforeTest(testDescriptor: TestDescriptor) {}
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+            if (suite.parent == null) {
+                println("$path: ${result.testCount} tests, ${result.successfulTestCount} passed, " +
+                    "${result.failedTestCount} failed, ${result.skippedTestCount} skipped")
+            }
+        }
+    })
+}
